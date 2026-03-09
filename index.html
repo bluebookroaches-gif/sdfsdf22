@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StreamVault</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
       rel="stylesheet"
@@ -659,6 +660,924 @@
         #searchHero.compact {
           height: 100px;
         }
+        .tv-picker-box {
+          border-radius: 10px;
+        }
+        .tv-picker-header {
+          padding: 18px 18px 0;
+        }
+        .season-tabs-wrap {
+          padding: 14px 18px 0;
+        }
+        .episodes-scroll {
+          padding: 16px 18px 20px;
+        }
+        .episodes-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* ── TV PICKER MODAL ── */
+      #tvPicker {
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        background: rgba(4, 5, 9, 0.94);
+        backdrop-filter: blur(18px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      #tvPicker.active {
+        display: flex;
+      }
+      .tv-picker-box {
+        background: #0d1018;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        width: min(860px, 96vw);
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: picker-in 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes picker-in {
+        from {
+          opacity: 0;
+          transform: scale(0.95) translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      .tv-picker-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 24px 28px 18px;
+        gap: 16px;
+        flex-shrink: 0;
+      }
+      .tv-picker-show {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .tv-picker-poster {
+        width: 58px;
+        height: 86px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #141820;
+      }
+      .tv-picker-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 26px;
+        font-weight: 300;
+        color: #e8e4dc;
+        line-height: 1.15;
+        margin-bottom: 6px;
+      }
+      .tv-picker-meta {
+        font-size: 12px;
+        color: #6a6560;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .tv-picker-meta .gold {
+        color: #c8a96e;
+      }
+      .tv-picker-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: #6a6560;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .tv-picker-close:hover {
+        background: rgba(200, 169, 110, 0.12);
+        border-color: #c8a96e;
+        color: #c8a96e;
+      }
+      .season-tabs-wrap {
+        padding: 0 28px;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .season-tabs {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .season-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .season-tab {
+        padding: 10px 18px;
+        border-radius: 4px 4px 0 0;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-weight: 500;
+        background: none;
+        border: 1px solid transparent;
+        border-bottom: none;
+        color: #6a6560;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+        position: relative;
+        bottom: -1px;
+      }
+      .season-tab:hover {
+        color: #c8a96e;
+      }
+      .season-tab.active {
+        background: #0d1018;
+        border-color: rgba(255, 255, 255, 0.07);
+        border-bottom-color: #0d1018;
+        color: #e8c97e;
+      }
+      .episodes-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 28px 24px;
+      }
+      .season-overview {
+        font-size: 13px;
+        color: #6a6560;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        max-width: 640px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .episodes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      @media (min-width: 700px) {
+        .episodes-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .ep-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background 0.2s,
+          transform 0.2s;
+      }
+      .ep-card:hover {
+        border-color: rgba(200, 169, 110, 0.35);
+        background: rgba(200, 169, 110, 0.04);
+        transform: translateY(-2px);
+      }
+      .ep-still {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        display: block;
+        background: #141820;
+      }
+      .ep-still-ph {
+        width: 100%;
+        aspect-ratio: 16/9;
+        background: #141820;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ep-info {
+        padding: 10px 12px 12px;
+      }
+      .ep-num {
+        font-size: 10px;
+        color: #c8a96e;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 3px;
+      }
+      .ep-name {
+        font-size: 13px;
+        color: #e8e4dc;
+        font-weight: 500;
+        line-height: 1.3;
+        margin-bottom: 3px;
+      }
+      .ep-air {
+        font-size: 11px;
+        color: #6a6560;
+        margin-bottom: 5px;
+      }
+      .ep-overview {
+        font-size: 11px;
+        color: rgba(232, 228, 220, 0.4);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .ep-play-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(200, 169, 110, 0.1);
+        border: 1px solid rgba(200, 169, 110, 0.25);
+        color: #c8a96e;
+        font-size: 11px;
+        padding: 5px 12px;
+        border-radius: 3px;
+        cursor: pointer;
+        letter-spacing: 0.06em;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .ep-play-btn:hover {
+        background: rgba(200, 169, 110, 0.2);
+        border-color: #c8a96e;
+      }
+      .picker-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        gap: 14px;
+        color: #6a6560;
+        font-size: 13px;
+      }
+      .ep-skeleton {
+        background: linear-gradient(
+          90deg,
+          #141820 25%,
+          #1c2030 50%,
+          #141820 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.6s infinite;
+        border-radius: 8px;
+        aspect-ratio: 16/9;
+      }
+
+      /* ── IN-PLAYER EPISODE DRAWER ── */
+      .ep-drawer-btn {
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+        letter-spacing: 0.06em;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+        display: none;
+      }
+      .ep-drawer-btn.visible {
+        display: flex;
+      }
+      .ep-drawer-btn:hover {
+        background: rgba(200, 169, 110, 0.18);
+        border-color: #c8a96e;
+        color: #c8a96e;
+      }
+
+      #epDrawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        width: 320px;
+        background: rgba(8, 10, 15, 0.97);
+        border-left: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(12px);
+      }
+      #epDrawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 16px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        flex-shrink: 0;
+      }
+      .drawer-show-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 17px;
+        font-weight: 300;
+        color: #e8e4dc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px;
+      }
+      .drawer-close {
+        width: 28px;
+        height: 28px;
+        border-radius: 50;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #6a6560;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        border-radius: 50%;
+      }
+      .drawer-close:hover {
+        background: rgba(200, 169, 110, 0.15);
+        border-color: #c8a96e;
+        color: #c8a96e;
+      }
+
+      .drawer-season-tabs {
+        display: flex;
+        overflow-x: auto;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        scrollbar-width: none;
+        padding: 0 6px;
+      }
+      .drawer-season-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .drawer-season-tab {
+        padding: 10px 12px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6a6560;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .drawer-season-tab:hover {
+        color: #c8a96e;
+      }
+      .drawer-season-tab.active {
+        color: #e8c97e;
+        border-bottom-color: #c8a96e;
+      }
+
+      .drawer-eps {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 8px 20px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(200, 169, 110, 0.3) transparent;
+      }
+      .drawer-ep {
+        display: flex;
+        gap: 10px;
+        padding: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        align-items: flex-start;
+        border: 1px solid transparent;
+        margin-bottom: 4px;
+      }
+      .drawer-ep:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.07);
+      }
+      .drawer-ep.playing {
+        background: rgba(200, 169, 110, 0.08);
+        border-color: rgba(200, 169, 110, 0.3);
+      }
+      .drawer-thumb {
+        width: 82px;
+        flex-shrink: 0;
+        aspect-ratio: 16/9;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #141820;
+        position: relative;
+      }
+      .drawer-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .drawer-thumb-ph {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #141820;
+      }
+      .drawer-now-badge {
+        position: absolute;
+        inset: 0;
+        background: rgba(200, 169, 110, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .drawer-ep-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .drawer-ep-num {
+        font-size: 10px;
+        color: #c8a96e;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        margin-bottom: 2px;
+      }
+      .drawer-ep-name {
+        font-size: 12px;
+        color: #e8e4dc;
+        font-weight: 500;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .drawer-ep-air {
+        font-size: 10px;
+        color: #6a6560;
+        margin-top: 3px;
+      }
+      .drawer-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        gap: 10px;
+        color: #6a6560;
+        font-size: 12px;
+      }
+      @media (max-width: 600px) {
+        #epDrawer {
+          width: 100%;
+        }
+      }
+
+      /* ══ WATCH PARTY ══ */
+
+      /* Floating button in player bar */
+      .wp-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+        letter-spacing: 0.06em;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .wp-btn:hover {
+        background: rgba(200, 169, 110, 0.18);
+        border-color: #c8a96e;
+        color: #c8a96e;
+      }
+      .wp-btn.in-party {
+        background: rgba(200, 169, 110, 0.15);
+        border-color: #c8a96e;
+        color: #e8c97e;
+      }
+
+      /* Watch Party panel — slides in from left */
+      #wpPanel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 20;
+        width: 300px;
+        background: rgba(8, 10, 15, 0.97);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-100%);
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(12px);
+      }
+      #wpPanel.open {
+        transform: translateX(0);
+      }
+
+      .wp-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 16px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        flex-shrink: 0;
+      }
+      .wp-panel-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 18px;
+        font-weight: 300;
+        color: #e8e4dc;
+      }
+      .wp-panel-close {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #6a6560;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .wp-panel-close:hover {
+        background: rgba(200, 169, 110, 0.15);
+        border-color: #c8a96e;
+        color: #c8a96e;
+      }
+
+      /* Setup screen (before joining) */
+      #wpSetup {
+        padding: 20px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .wp-section-label {
+        font-size: 10px;
+        color: #6a6560;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .wp-room-code-display {
+        background: rgba(200, 169, 110, 0.07);
+        border: 1px solid rgba(200, 169, 110, 0.2);
+        border-radius: 6px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .wp-code-text {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 28px;
+        font-weight: 300;
+        color: #e8c97e;
+        letter-spacing: 0.18em;
+      }
+      .wp-copy-btn {
+        background: none;
+        border: 1px solid rgba(200, 169, 110, 0.3);
+        color: #c8a96e;
+        font-size: 11px;
+        padding: 5px 12px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s;
+        letter-spacing: 0.06em;
+      }
+      .wp-copy-btn:hover {
+        background: rgba(200, 169, 110, 0.12);
+        border-color: #c8a96e;
+      }
+      .wp-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .wp-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #e8e4dc;
+        font-size: 14px;
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: border-color 0.2s;
+      }
+      .wp-input:focus {
+        border-color: rgba(200, 169, 110, 0.45);
+      }
+      .wp-input::placeholder {
+        color: #6a6560;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .wp-action-btn {
+        width: 100%;
+        padding: 11px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s;
+      }
+      .wp-action-btn.primary {
+        background: #c8a96e;
+        color: #080a0f;
+      }
+      .wp-action-btn.primary:hover {
+        background: #e8c97e;
+      }
+      .wp-action-btn.secondary {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e8e4dc;
+      }
+      .wp-action-btn.secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .wp-status-msg {
+        font-size: 12px;
+        color: #6a6560;
+        text-align: center;
+        min-height: 16px;
+      }
+      .wp-status-msg.error {
+        color: #e05252;
+      }
+      .wp-status-msg.success {
+        color: #52c97a;
+      }
+
+      /* Active party screen */
+      #wpActive {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+      }
+      #wpActive.show {
+        display: flex;
+      }
+
+      .wp-peers {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        flex-shrink: 0;
+      }
+      .wp-peer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .wp-peer-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .wp-peer-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+        color: #080a0f;
+      }
+      .wp-peer-name {
+        font-size: 12px;
+        color: #e8e4dc;
+        flex: 1;
+      }
+      .wp-peer-badge {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        border-radius: 2px;
+        font-weight: 600;
+      }
+      .wp-peer-badge.host {
+        background: rgba(200, 169, 110, 0.15);
+        color: #c8a96e;
+        border: 1px solid rgba(200, 169, 110, 0.3);
+      }
+      .wp-peer-badge.guest {
+        background: rgba(100, 130, 220, 0.12);
+        color: #8aabf0;
+        border: 1px solid rgba(100, 130, 220, 0.25);
+      }
+
+      /* Chat */
+      .wp-chat {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(200, 169, 110, 0.2) transparent;
+      }
+      .wp-msg {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .wp-msg-author {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+      .wp-msg-text {
+        font-size: 12px;
+        color: rgba(232, 228, 220, 0.85);
+        line-height: 1.5;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 0 6px 6px 6px;
+        padding: 6px 10px;
+        display: inline-block;
+        max-width: 100%;
+        word-break: break-word;
+      }
+      .wp-msg.mine .wp-msg-text {
+        background: rgba(200, 169, 110, 0.1);
+        border-radius: 6px 0 6px 6px;
+      }
+      .wp-msg.mine {
+        align-items: flex-end;
+      }
+      .wp-msg-system {
+        font-size: 11px;
+        color: #6a6560;
+        text-align: center;
+        font-style: italic;
+        padding: 2px 0;
+      }
+      .wp-chat-input-row {
+        display: flex;
+        gap: 8px;
+        padding: 10px 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        flex-shrink: 0;
+      }
+      .wp-chat-input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 6px;
+        padding: 9px 12px;
+        color: #e8e4dc;
+        font-size: 13px;
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .wp-chat-input:focus {
+        border-color: rgba(200, 169, 110, 0.4);
+      }
+      .wp-chat-send {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        flex-shrink: 0;
+        background: rgba(200, 169, 110, 0.12);
+        border: 1px solid rgba(200, 169, 110, 0.25);
+        color: #c8a96e;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .wp-chat-send:hover {
+        background: rgba(200, 169, 110, 0.22);
+        border-color: #c8a96e;
+      }
+
+      /* Sync overlay — shown on guests when host seeks */
+      #wpSyncOverlay {
+        position: absolute;
+        inset: 0;
+        z-index: 15;
+        background: rgba(8, 10, 15, 0.82);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #wpSyncOverlay.show {
+        display: flex;
+      }
+      .wp-sync-spinner {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid rgba(200, 169, 110, 0.15);
+        border-top-color: #c8a96e;
+        animation: spin 0.9s linear infinite;
+      }
+      .wp-sync-text {
+        color: #e8e4dc;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+      .wp-sync-sub {
+        color: #6a6560;
+        font-size: 12px;
+      }
+
+      /* Pause overlay — shown on guests when host pauses */
+      #wpPauseOverlay {
+        position: absolute;
+        inset: 0;
+        z-index: 14;
+        background: rgba(8, 10, 15, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        pointer-events: none;
+        cursor: default;
+      }
+      #wpPauseOverlay.show {
+        display: flex;
+        pointer-events: all;
+      }
+      .wp-pause-icon {
+        opacity: 0.5;
+      }
+      .wp-pause-text {
+        color: rgba(232, 228, 220, 0.6);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+      }
+
+      @media (max-width: 600px) {
+        #wpPanel {
+          width: 100%;
+        }
       }
     </style>
   </head>
@@ -741,6 +1660,40 @@
       </div>
     </div>
 
+    <!-- ══ TV SEASON/EPISODE PICKER ══ -->
+    <div id="tvPicker">
+      <div class="tv-picker-box">
+        <div class="tv-picker-header">
+          <div class="tv-picker-show">
+            <img id="tvPickerPoster" class="tv-picker-poster" src="" alt="" />
+            <div>
+              <div class="tv-picker-title" id="tvPickerTitle"></div>
+              <div class="tv-picker-meta" id="tvPickerMeta"></div>
+            </div>
+          </div>
+          <button class="tv-picker-close" onclick="closeTvPicker()">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="season-tabs-wrap">
+          <div class="season-tabs" id="seasonTabs"></div>
+        </div>
+        <div class="episodes-scroll">
+          <div class="season-overview" id="seasonOverview"></div>
+          <div class="episodes-grid" id="episodesGrid"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ══ PLAYER ══ -->
     <div id="playerPage">
       <div class="player-bar">
@@ -763,7 +1716,43 @@
             <div class="player-movie-meta" id="playerMeta"></div>
           </div>
         </div>
-        <div class="player-logo">Stream<span>Vault</span></div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button class="wp-btn" id="wpBtn" onclick="toggleWpPanel()">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Watch Party
+          </button>
+          <button
+            class="ep-drawer-btn"
+            id="epDrawerBtn"
+            onclick="toggleEpDrawer()"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M9 21V9" />
+            </svg>
+            Episodes
+          </button>
+          <div class="player-logo">Stream<span>Vault</span></div>
+        </div>
       </div>
       <div class="player-loading" id="playerLoading">
         <div class="spinner"></div>
@@ -777,6 +1766,126 @@
         allowfullscreen
         allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
       ></iframe>
+
+      <!-- Episode Drawer -->
+      <!-- Sync overlay (guests see this while iframe reloads) -->
+      <div id="wpSyncOverlay">
+        <div class="wp-sync-spinner"></div>
+        <div class="wp-sync-text">Syncing…</div>
+        <div class="wp-sync-sub" id="wpSyncSub"></div>
+      </div>
+
+      <!-- Pause overlay -->
+      <div id="wpPauseOverlay">
+        <svg
+          class="wp-pause-icon"
+          width="48"
+          height="48"
+          viewBox="0 0 24 24"
+          fill="rgba(232,228,220,0.5)"
+        >
+          <rect x="6" y="4" width="4" height="16" />
+          <rect x="14" y="4" width="4" height="16" />
+        </svg>
+        <div class="wp-pause-text">Host paused</div>
+      </div>
+
+      <!-- Watch Party Panel -->
+      <div id="wpPanel">
+        <div class="wp-panel-header">
+          <div class="wp-panel-title">Watch Party</div>
+          <button class="wp-panel-close" onclick="closeWpPanel()">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Setup screen -->
+        <div id="wpSetup">
+          <div>
+            <div class="wp-section-label">Host a Party</div>
+            <div class="wp-room-code-display">
+              <div class="wp-code-text" id="wpMyCode">—</div>
+              <button class="wp-copy-btn" onclick="copyRoomCode()">Copy</button>
+            </div>
+            <div style="font-size: 11px; color: #6a6560; margin-top: 8px">
+              Share this code with friends to watch together
+            </div>
+          </div>
+          <div class="wp-divider"></div>
+          <div>
+            <div class="wp-section-label">Join a Party</div>
+            <input
+              class="wp-input"
+              id="wpJoinInput"
+              placeholder="Enter room code"
+              maxlength="6"
+            />
+            <div style="height: 10px"></div>
+            <button class="wp-action-btn primary" onclick="joinParty()">
+              Join Party
+            </button>
+          </div>
+          <div class="wp-status-msg" id="wpStatusMsg"></div>
+        </div>
+
+        <!-- Active party screen -->
+        <div id="wpActive">
+          <div class="wp-peers">
+            <div class="wp-section-label">In this party</div>
+            <div class="wp-peer-list" id="wpPeerList"></div>
+          </div>
+          <div class="wp-chat" id="wpChat"></div>
+          <div class="wp-chat-input-row">
+            <input
+              class="wp-chat-input"
+              id="wpChatInput"
+              placeholder="Say something…"
+              onkeydown="if (event.key === 'Enter') sendChat();"
+            />
+            <button class="wp-chat-send" onclick="sendChat()">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m22 2-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="epDrawer">
+        <div class="drawer-header">
+          <div class="drawer-show-title" id="drawerShowTitle"></div>
+          <button class="drawer-close" onclick="closeEpDrawer()">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="drawer-season-tabs" id="drawerSeasonTabs"></div>
+        <div class="drawer-eps" id="drawerEps"></div>
+      </div>
     </div>
 
     <script>
@@ -856,6 +1965,7 @@
         document.querySelector(".filter-pill").classList.add("active");
 
         renderResults();
+        saveState();
       }
 
       /* ── RESET ── */
@@ -880,6 +1990,7 @@
       function clearSearch() {
         document.getElementById("mainSearch").value = "";
         document.getElementById("clearBtn").classList.remove("visible");
+        sessionStorage.removeItem("svState");
         resetToHome();
       }
 
@@ -949,11 +2060,255 @@
       }
 
       function cardClick(el) {
-        openPlayer(JSON.parse(el.dataset.movie), el.dataset.type);
+        const movie = JSON.parse(el.dataset.movie);
+        const type = el.dataset.type;
+        if (type === "tv") {
+          openTvPicker(movie);
+        } else {
+          openPlayer(movie, "movie");
+        }
+      }
+
+      /* ── TV PICKER ── */
+      let currentShow = null;
+      let currentSeason = 1;
+
+      async function openTvPicker(show) {
+        currentShow = show;
+        const title = show.name || show.title || "";
+        const year = (show.first_air_date || "").slice(0, 4);
+        const rating = show.vote_average?.toFixed(1) || "";
+        const poster = show.poster_path ? `${IMG}w185${show.poster_path}` : "";
+
+        document.getElementById("tvPickerTitle").textContent = title;
+        document.getElementById("tvPickerPoster").src = poster;
+        document.getElementById("tvPickerMeta").innerHTML =
+          `<span class="gold">★ ${rating}</span><span>${year}</span><span>TV Series</span>`;
+        document.getElementById("seasonTabs").innerHTML = "";
+        document.getElementById("episodesGrid").innerHTML =
+          '<div class="picker-loading"><div class="spinner" style="width:32px;height:32px"></div><span>Loading seasons…</span></div>';
+        document.getElementById("seasonOverview").textContent = "";
+
+        document.getElementById("tvPicker").classList.add("active");
+        document.body.style.overflow = "hidden";
+
+        // Fetch full show details for season list
+        const details = await fetch(
+          `${BASE}/tv/${show.id}?api_key=${API_KEY}&language=en-US`,
+        ).then((r) => r.json());
+        const seasons = (details.seasons || []).filter(
+          (s) => s.season_number > 0,
+        );
+
+        if (!seasons.length) {
+          document.getElementById("episodesGrid").innerHTML =
+            '<p style="color:var(--muted);padding:20px">No seasons found.</p>';
+          return;
+        }
+
+        // Render season tabs
+        document.getElementById("seasonTabs").innerHTML = seasons
+          .map(
+            (s) =>
+              `<button class="season-tab" data-season="${s.season_number}" onclick="selectSeason(${s.season_number}, this)">
+      S${s.season_number}
+    </button>`,
+          )
+          .join("");
+
+        // Auto-select first season
+        const firstTab = document.querySelector(".season-tab");
+        if (firstTab) firstTab.classList.add("active");
+        selectSeason(seasons[0].season_number, firstTab);
+
+        // Store seasons for drawer
+        window._tvSeasons = seasons;
+      }
+
+      async function selectSeason(seasonNum, tabEl) {
+        currentSeason = seasonNum;
+        document
+          .querySelectorAll(".season-tab")
+          .forEach((t) => t.classList.remove("active"));
+        if (tabEl) tabEl.classList.add("active");
+
+        document.getElementById("seasonOverview").textContent = "";
+        document.getElementById("episodesGrid").innerHTML = Array(6)
+          .fill('<div class="ep-skeleton"></div>')
+          .join("");
+
+        const data = await fetch(
+          `${BASE}/tv/${currentShow.id}/season/${seasonNum}?api_key=${API_KEY}&language=en-US`,
+        ).then((r) => r.json());
+
+        document.getElementById("seasonOverview").textContent =
+          data.overview || "";
+
+        const eps = data.episodes || [];
+        if (!eps.length) {
+          document.getElementById("episodesGrid").innerHTML =
+            '<p style="color:var(--muted)">No episodes found.</p>';
+          return;
+        }
+
+        document.getElementById("episodesGrid").innerHTML = eps
+          .map((ep) => {
+            const still = ep.still_path
+              ? `<img class="ep-still" src="${IMG}w300${ep.still_path}" alt="" loading="lazy">`
+              : `<div class="ep-still-ph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(200,169,110,0.2)" stroke-width="1"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="m10 8 6 4-6 4V8z"/></svg></div>`;
+            const air = ep.air_date ? ep.air_date : "";
+            const overview = ep.overview || "";
+            const epName = (ep.name || "").replace(/"/g, "&quot;");
+            return `
+      <div class="ep-card" onclick="playEpisode(${ep.episode_number})">
+        ${still}
+        <div class="ep-info">
+          <div class="ep-num">Episode ${ep.episode_number}</div>
+          <div class="ep-name">${epName}</div>
+          ${air ? `<div class="ep-air">${air}</div>` : ""}
+          ${overview ? `<div class="ep-overview">${overview.replace(/"/g, "&quot;")}</div>` : ""}
+          <div style="margin-top:8px">
+            <button class="ep-play-btn">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+              Play
+            </button>
+          </div>
+        </div>
+      </div>`;
+          })
+          .join("");
+      }
+
+      let currentEp = null;
+
+      function playEpisode(epNum) {
+        if (!currentShow) return;
+        currentEp = epNum;
+        closeTvPicker();
+        const src = `https://vidlink.pro/tv/${currentShow.id}/${currentSeason}/${epNum}?title=false`;
+        const title = currentShow.name || currentShow.title || "";
+        loadPlayerWithSrc(
+          src,
+          title,
+          `Season ${currentSeason}  ·  Episode ${epNum}`,
+          title,
+          true,
+        );
+        // Init drawer with season list
+        if (window._tvSeasons) initDrawer(currentShow, window._tvSeasons);
+        updateDrawerPlaying();
+        saveState();
+      }
+
+      function playEpisodeFromDrawer(epNum) {
+        if (!currentShow) return;
+        currentEp = epNum;
+        const src = `https://vidlink.pro/tv/${currentShow.id}/${currentSeason}/${epNum}?title=false`;
+        const frame = document.getElementById("playerFrame");
+        const loading = document.getElementById("playerLoading");
+        frame.style.display = "none";
+        frame.src = "";
+        loading.style.display = "flex";
+        document.getElementById("playerMeta").textContent =
+          `Season ${currentSeason}  ·  Episode ${epNum}`;
+        document.getElementById("playerLoadingName").textContent =
+          `S${currentSeason} E${epNum}`;
+        frame.src = src;
+        const show = () => {
+          loading.style.display = "none";
+          frame.style.display = "block";
+        };
+        frame.onload = show;
+        setTimeout(show, 5000);
+        updateDrawerPlaying();
+        saveState();
+      }
+
+      function updateDrawerPlaying() {
+        document.querySelectorAll(".drawer-ep").forEach((el) => {
+          el.classList.toggle("playing", parseInt(el.dataset.ep) === currentEp);
+        });
+      }
+
+      function closeTvPicker() {
+        document.getElementById("tvPicker").classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      /* ── EPISODE DRAWER (in-player) ── */
+      let drawerSeasons = [];
+
+      function toggleEpDrawer() {
+        const drawer = document.getElementById("epDrawer");
+        drawer.classList.toggle("open");
+      }
+      function closeEpDrawer() {
+        document.getElementById("epDrawer").classList.remove("open");
+      }
+
+      function initDrawer(show, seasons) {
+        drawerSeasons = seasons;
+        document.getElementById("drawerShowTitle").textContent =
+          show.name || show.title || "";
+        document.getElementById("epDrawerBtn").classList.add("visible");
+
+        document.getElementById("drawerSeasonTabs").innerHTML = seasons
+          .map(
+            (s) =>
+              `<button class="drawer-season-tab" data-season="${s.season_number}" onclick="loadDrawerSeason(${s.season_number}, this)">S${s.season_number}</button>`,
+          )
+          .join("");
+
+        // Select current season tab
+        loadDrawerSeason(
+          currentSeason,
+          document.querySelector(
+            `.drawer-season-tab[data-season="${currentSeason}"]`,
+          ),
+        );
+      }
+
+      async function loadDrawerSeason(seasonNum, tabEl) {
+        currentSeason = seasonNum;
+        document
+          .querySelectorAll(".drawer-season-tab")
+          .forEach((t) => t.classList.remove("active"));
+        if (tabEl) tabEl.classList.add("active");
+
+        document.getElementById("drawerEps").innerHTML =
+          '<div class="drawer-loading"><div class="spinner" style="width:24px;height:24px;border-width:1.5px"></div><span>Loading…</span></div>';
+
+        const data = await fetch(
+          `${BASE}/tv/${currentShow.id}/season/${seasonNum}?api_key=${API_KEY}&language=en-US`,
+        ).then((r) => r.json());
+        const eps = data.episodes || [];
+
+        document.getElementById("drawerEps").innerHTML = eps
+          .map((ep) => {
+            const thumb = ep.still_path
+              ? `<img src="${IMG}w185${ep.still_path}" alt="" loading="lazy">`
+              : `<div class="drawer-thumb-ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(200,169,110,0.18)" stroke-width="1"><path d="M5 3l14 9-14 9V3z"/></svg></div>`;
+            const isPlaying =
+              ep.episode_number === currentEp && seasonNum === currentSeason;
+            const nowBadge = isPlaying
+              ? `<div class="drawer-now-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#c8a96e"><path d="M5 3l14 9-14 9V3z"/></svg></div>`
+              : "";
+            return `
+      <div class="drawer-ep${isPlaying ? " playing" : ""}" data-ep="${ep.episode_number}" onclick="playEpisodeFromDrawer(${ep.episode_number})">
+        <div class="drawer-thumb">${thumb}${nowBadge}</div>
+        <div class="drawer-ep-info">
+          <div class="drawer-ep-num">Ep ${ep.episode_number}</div>
+          <div class="drawer-ep-name">${(ep.name || "").replace(/</g, "&lt;")}</div>
+          ${ep.air_date ? `<div class="drawer-ep-air">${ep.air_date}</div>` : ""}
+        </div>
+      </div>`;
+          })
+          .join("");
       }
 
       /* ── PLAYER ── */
       function openPlayer(movie, type) {
+        currentShow = movie; // store so saveState can access the id
         const id = movie.id;
         const title = movie.title || movie.name || "";
         const year = (movie.release_date || movie.first_air_date || "").slice(
@@ -961,13 +2316,26 @@
           4,
         );
         const rating = movie.vote_average?.toFixed(1) || "";
-        const mt = type === "tv" ? "tv" : "movie";
-        const src = `https://vidlink.pro/${mt}/${id}`;
+        const src = `https://vidlink.pro/movie/${id}?title=false`;
+        loadPlayerWithSrc(
+          src,
+          title,
+          `${year}  ·  ★ ${rating}  ·  Movie`,
+          title,
+        );
+        saveState();
+      }
 
-        document.getElementById("playerTitle").textContent = title;
-        document.getElementById("playerMeta").textContent =
-          `${year}  ·  ★ ${rating}  ·  ${mt === "tv" ? "Series" : "Movie"}`;
-        document.getElementById("playerLoadingName").textContent = title;
+      function loadPlayerWithSrc(
+        src,
+        titleText,
+        metaText,
+        loadingName,
+        isTV = false,
+      ) {
+        document.getElementById("playerTitle").textContent = titleText;
+        document.getElementById("playerMeta").textContent = metaText;
+        document.getElementById("playerLoadingName").textContent = loadingName;
 
         const frame = document.getElementById("playerFrame");
         const loading = document.getElementById("playerLoading");
@@ -975,18 +2343,28 @@
         frame.src = "";
         loading.style.display = "flex";
 
+        // Show/hide episodes button
+        document
+          .getElementById("epDrawerBtn")
+          .classList.toggle("visible", isTV);
+        if (!isTV) closeEpDrawer();
+
         document.getElementById("playerPage").classList.add("active");
         document.body.style.overflow = "hidden";
 
-        setTimeout(() => {
-          frame.src = src;
-          const show = () => {
-            loading.style.display = "none";
-            frame.style.display = "block";
-          };
-          frame.onload = show;
-          setTimeout(show, 5000);
-        }, 300);
+        // Set src immediately — no artificial delay
+        frame.src = src;
+        wpLastSrc = src;
+        if (wpIsHost && wpInParty) {
+          wpLastKnownTime = 0;
+          wpNotifyLoad(src, titleText, metaText); // notify guests immediately
+        }
+        const show = () => {
+          loading.style.display = "none";
+          frame.style.display = "block";
+        };
+        frame.onload = show;
+        setTimeout(show, 5000);
       }
 
       function closePlayer() {
@@ -995,8 +2373,146 @@
         frame.style.display = "none";
         document.getElementById("playerLoading").style.display = "flex";
         document.getElementById("playerPage").classList.remove("active");
+        document.getElementById("epDrawerBtn").classList.remove("visible");
+        closeEpDrawer();
         document.body.style.overflow = "";
+        currentEp = null;
+        sessionStorage.removeItem("svState");
+        leaveParty();
+        closeWpPanel();
       }
+
+      /* ── STATE PERSISTENCE ── */
+      // Save state to sessionStorage whenever something meaningful changes
+      function saveState() {
+        const state = {
+          // search
+          query: document.getElementById("mainSearch").value,
+          isSearchActive,
+          allResults,
+          currentFilter,
+          // player — store IDs, not the iframe src (src expires/breaks on reload)
+          playerActive: document
+            .getElementById("playerPage")
+            .classList.contains("active"),
+          playerIsTV: document
+            .getElementById("epDrawerBtn")
+            .classList.contains("visible"),
+          playerTitle: document.getElementById("playerTitle").textContent,
+          playerMeta: document.getElementById("playerMeta").textContent,
+          currentShow: currentShow ? JSON.stringify(currentShow) : null,
+          currentSeason,
+          currentEp,
+          // movie id for non-TV
+          playerMovieId:
+            !document
+              .getElementById("epDrawerBtn")
+              .classList.contains("visible") && currentShow
+              ? currentShow.id
+              : null,
+          tvSeasons: window._tvSeasons
+            ? JSON.stringify(window._tvSeasons)
+            : null,
+        };
+        sessionStorage.setItem("svState", JSON.stringify(state));
+      }
+
+      function restoreState() {
+        const raw = sessionStorage.getItem("svState");
+        if (!raw) return;
+        let state;
+        try {
+          state = JSON.parse(raw);
+        } catch (e) {
+          return;
+        }
+
+        // Restore search
+        if (state.isSearchActive && state.query) {
+          document.getElementById("mainSearch").value = state.query;
+          document.getElementById("clearBtn").classList.add("visible");
+          allResults = state.allResults || [];
+          currentFilter = state.currentFilter || "all";
+          isSearchActive = true;
+
+          document.getElementById("searchHero").classList.add("compact");
+          document.getElementById("queryLabel").textContent = state.query;
+          document.getElementById("resultCount").textContent = "";
+
+          document
+            .querySelectorAll(".filter-pill")
+            .forEach((p) => p.classList.remove("active"));
+          const activePill =
+            document.querySelector(
+              `.filter-pill[onclick*="'${currentFilter}'"]`,
+            ) || document.querySelector(".filter-pill");
+          if (activePill) activePill.classList.add("active");
+
+          const area = document.getElementById("resultsArea");
+          area.style.display = "block";
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => area.classList.add("visible")),
+          );
+          renderResults();
+        }
+
+        // Restore player — rebuild src fresh from stored IDs so the embed actually loads
+        if (state.playerActive) {
+          currentShow = state.currentShow
+            ? JSON.parse(state.currentShow)
+            : null;
+          currentSeason = state.currentSeason || 1;
+          currentEp = state.currentEp || null;
+          window._tvSeasons = state.tvSeasons
+            ? JSON.parse(state.tvSeasons)
+            : null;
+
+          // Rebuild the embed URL fresh
+          let freshSrc = "";
+          if (state.playerIsTV && currentShow && currentSeason && currentEp) {
+            freshSrc = `https://vidlink.pro/tv/${currentShow.id}/${currentSeason}/${currentEp}?title=false`;
+          } else if (!state.playerIsTV && state.playerMovieId) {
+            freshSrc = `https://vidlink.pro/movie/${state.playerMovieId}?title=false`;
+          }
+
+          if (!freshSrc) return; // nothing to restore
+
+          document.getElementById("playerTitle").textContent =
+            state.playerTitle || "";
+          document.getElementById("playerMeta").textContent =
+            state.playerMeta || "";
+          document.getElementById("playerLoadingName").textContent =
+            state.playerTitle || "";
+
+          const frame = document.getElementById("playerFrame");
+          const loading = document.getElementById("playerLoading");
+          frame.style.display = "none";
+          frame.src = "";
+          loading.style.display = "flex";
+
+          document
+            .getElementById("epDrawerBtn")
+            .classList.toggle("visible", !!state.playerIsTV);
+          document.getElementById("playerPage").classList.add("active");
+          document.body.style.overflow = "hidden";
+
+          frame.src = freshSrc;
+          const show = () => {
+            loading.style.display = "none";
+            frame.style.display = "block";
+          };
+          frame.onload = show;
+          setTimeout(show, 5000);
+
+          // Re-init episode drawer if TV
+          if (state.playerIsTV && currentShow && window._tvSeasons) {
+            initDrawer(currentShow, window._tvSeasons);
+          }
+        }
+      }
+
+      // Restore on load
+      restoreState();
 
       /* ── KEYBOARD ── */
       document.addEventListener("keydown", (e) => {
@@ -1005,9 +2521,451 @@
             document.getElementById("playerPage").classList.contains("active")
           )
             closePlayer();
+          else if (
+            document.getElementById("tvPicker").classList.contains("active")
+          )
+            closeTvPicker();
           else if (isSearchActive) clearSearch();
         }
       });
+
+      // Close TV picker on overlay click
+      document.getElementById("tvPicker").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("tvPicker")) closeTvPicker();
+      });
+
+      /* ══════════════════════════════════════════
+   WATCH PARTY — PeerJS P2P
+   ══════════════════════════════════════════ */
+
+      let peer = null; // our PeerJS instance
+      let connections = []; // all active DataConnections
+      let wpIsHost = false;
+      let wpInParty = false;
+      let wpMyName = "";
+      let wpPeers = {}; // peerId -> { name, color }
+      let wpLastKnownTime = 0; // updated by PLAYER_EVENTs
+      let wpLastSrc = ""; // current iframe src
+
+      const PEER_COLORS = [
+        "#c8a96e",
+        "#8aabf0",
+        "#90d9a0",
+        "#f09090",
+        "#c890d9",
+        "#d9c490",
+      ];
+
+      function wpColor(i) {
+        return PEER_COLORS[i % PEER_COLORS.length];
+      }
+
+      // ── Generate a short random name ──
+      function wpGenName() {
+        const adj = ["Swift", "Quiet", "Brave", "Bright", "Bold", "Cool"];
+        const noun = ["Fox", "Owl", "Hawk", "Bear", "Wolf", "Lynx"];
+        return (
+          adj[Math.floor(Math.random() * adj.length)] +
+          noun[Math.floor(Math.random() * noun.length)]
+        );
+      }
+
+      // ── Generate 6-char room code = our PeerJS peer ID ──
+      function wpGenCode() {
+        return Math.random().toString(36).substr(2, 6).toUpperCase();
+      }
+
+      // ── Init PeerJS for this session ──
+      function wpInit() {
+        if (peer) return;
+        wpMyName = wpGenName();
+        const myCode = wpGenCode();
+        document.getElementById("wpMyCode").textContent = myCode;
+
+        peer = new Peer(myCode, {
+          host: "0.peerjs.com",
+          port: 443,
+          path: "/",
+          secure: true,
+          config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] },
+        });
+
+        peer.on("open", (id) => {
+          document.getElementById("wpMyCode").textContent = id;
+        });
+
+        // Someone is connecting TO us — we become the host
+        peer.on("connection", (conn) => {
+          wpIsHost = true;
+          wpInParty = true;
+          document.getElementById("wpBtn").classList.add("in-party");
+          wpHandleConnection(conn, false);
+        });
+
+        peer.on("error", (err) => {
+          wpSetStatus("Connection error: " + err.type, "error");
+        });
+
+        // Player event listener is registered globally at bottom of script
+      }
+
+      // ── Handle a DataConnection (both host and guest use this) ──
+      function wpHandleConnection(conn, weInitiated) {
+        connections.push(conn);
+
+        conn.on("open", () => {
+          wpInParty = true;
+          // Send our intro
+          conn.send({ type: "INTRO", name: wpMyName, isHost: wpIsHost });
+
+          if (wpIsHost) {
+            // Send clean src + current timestamp to new guest
+            conn.send({
+              type: "SYNC_STATE",
+              src: wpLastSrc,
+              currentTime: wpLastKnownTime,
+              title: document.getElementById("playerTitle").textContent,
+              meta: document.getElementById("playerMeta").textContent,
+            });
+          }
+          wpUpdateUI();
+          document.getElementById("wpBtn").classList.add("in-party");
+        });
+
+        conn.on("data", (data) => wpHandleData(data, conn));
+
+        conn.on("close", () => {
+          connections = connections.filter((c) => c !== conn);
+          const gone = wpPeers[conn.peer];
+          delete wpPeers[conn.peer];
+          if (gone) wpAddSystemMsg(gone.name + " left the party");
+          wpUpdatePeerList();
+        });
+      }
+
+      // ── Handle incoming data messages ──
+      function wpHandleData(data, conn) {
+        switch (data.type) {
+          case "INTRO":
+            wpPeers[conn.peer] = {
+              name: data.name,
+              color: wpColor(Object.keys(wpPeers).length + 1),
+            };
+            wpAddSystemMsg(data.name + " joined the party 🎉");
+            wpUpdatePeerList();
+            break;
+
+          case "SYNC_STATE":
+            if (!wpIsHost) {
+              wpShowSyncOverlay("Joining party…");
+              // Build fresh URL with startAt
+              const base = (data.src || "").split("?")[0];
+              const t = Math.floor(data.currentTime || 0);
+              const joinSrc =
+                base + "?title=false" + (t > 0 ? "&startAt=" + t : "");
+              document.getElementById("playerTitle").textContent =
+                data.title || "";
+              document.getElementById("playerMeta").textContent =
+                data.meta || "";
+              document.getElementById("playerLoadingName").textContent =
+                data.title || "";
+              wpLastSrc = base + "?title=false";
+              wpLoadFrame(joinSrc);
+              // Show player page in case guest hasn't picked anything
+              document.getElementById("playerPage").classList.add("active");
+              document.body.style.overflow = "hidden";
+            }
+            break;
+
+          case "LOAD":
+            // Host changed content — guests follow
+            if (!wpIsHost) {
+              wpShowSyncOverlay("Host changed content…");
+              document.getElementById("playerTitle").textContent =
+                data.title || "";
+              document.getElementById("playerMeta").textContent =
+                data.meta || "";
+              wpLoadFrame(data.src);
+            }
+            break;
+
+          case "SEEK":
+            if (!wpIsHost) {
+              const seekBase = wpLastSrc.split("?")[0];
+              const seekSrc =
+                seekBase +
+                "?title=false&startAt=" +
+                Math.floor(data.currentTime);
+              console.log("[WP SEEK] wpLastSrc:", wpLastSrc);
+              console.log("[WP SEEK] seekBase:", seekBase);
+              console.log("[WP SEEK] currentTime from host:", data.currentTime);
+              console.log("[WP SEEK] final URL loading:", seekSrc);
+              wpShowSyncOverlay(
+                "Syncing to " + wpFmtTime(data.currentTime) + "…",
+              );
+              wpLoadFrame(seekSrc);
+            }
+            break;
+
+          case "PAUSE":
+            if (!wpIsHost) {
+              document.getElementById("wpPauseOverlay").classList.add("show");
+            }
+            break;
+
+          case "PLAY":
+            if (!wpIsHost) {
+              document
+                .getElementById("wpPauseOverlay")
+                .classList.remove("show");
+            }
+            break;
+
+          case "ENDED":
+            if (!wpIsHost) wpAddSystemMsg("Video ended on host");
+            break;
+
+          case "CHAT":
+            wpAddChatMsg(
+              data.name,
+              data.text,
+              false,
+              wpPeers[conn.peer]?.color || "#aaa",
+            );
+            break;
+        }
+      }
+
+      // ── Handle vidlink PLAYER_EVENT messages ──
+      // Matches spec exactly: event.data.type === 'PLAYER_EVENT', payload in event.data.data
+      window.addEventListener("message", (event) => {
+        if (event.origin !== "https://vidlink.pro") return;
+        if (event.data?.type !== "PLAYER_EVENT") return;
+
+        const {
+          event: eventType,
+          currentTime,
+          duration,
+          mtmdbId,
+          mediaType,
+          season,
+          episode,
+        } = event.data.data;
+
+        // Always track current time so late-joining guests get correct position
+        if (currentTime != null) wpLastKnownTime = currentTime;
+
+        // Only broadcast sync events if we are the host in an active party
+        if (!wpIsHost || !wpInParty) return;
+
+        if (eventType === "seeked") {
+          wpBroadcast({ type: "SEEK", currentTime });
+        } else if (eventType === "pause") {
+          wpBroadcast({ type: "PAUSE" });
+        } else if (eventType === "play") {
+          wpBroadcast({ type: "PLAY" });
+        } else if (eventType === "ended") {
+          wpBroadcast({ type: "ENDED" });
+        }
+        // timeupdate: just tracking via wpLastKnownTime above, no broadcast needed
+      });
+
+      // ── Broadcast to all connected peers ──
+      function wpBroadcast(data) {
+        connections.forEach((c) => {
+          try {
+            c.send(data);
+          } catch (e) {}
+        });
+      }
+
+      // ── Host: call this whenever iframe src changes ──
+      function wpNotifyLoad(src, title, meta) {
+        wpLastSrc = src;
+        if (!wpIsHost || !wpInParty) return;
+        wpBroadcast({ type: "LOAD", src, title, meta });
+      }
+
+      // ── Load iframe on guest side with sync overlay ──
+      function wpLoadFrame(src) {
+        wpLastSrc = src;
+        const frame = document.getElementById("playerFrame");
+        const loading = document.getElementById("playerLoading");
+        frame.style.display = "none";
+        frame.src = "";
+        loading.style.display = "none"; // hide normal loading, show sync overlay instead
+
+        document.getElementById("playerPage").classList.add("active");
+        document.body.style.overflow = "hidden";
+
+        // Set src immediately
+        frame.src = src;
+        const show = () => {
+          hideWpSyncOverlay();
+          frame.style.display = "block";
+        };
+        frame.onload = show;
+        setTimeout(show, 6000);
+      }
+
+      // ── UI helpers ──
+      function wpShowSyncOverlay(msg) {
+        document.getElementById("wpSyncSub").textContent = msg;
+        document.getElementById("wpSyncOverlay").classList.add("show");
+      }
+      function hideWpSyncOverlay() {
+        document.getElementById("wpSyncOverlay").classList.remove("show");
+      }
+
+      function wpFmtTime(s) {
+        s = Math.floor(s || 0);
+        const m = Math.floor(s / 60),
+          sec = s % 60;
+        return m + ":" + String(sec).padStart(2, "0");
+      }
+
+      function wpSetStatus(msg, type = "") {
+        const el = document.getElementById("wpStatusMsg");
+        el.textContent = msg;
+        el.className = "wp-status-msg" + (type ? " " + type : "");
+      }
+
+      function wpUpdateUI() {
+        const setup = document.getElementById("wpSetup");
+        const active = document.getElementById("wpActive");
+        if (wpInParty) {
+          setup.style.display = "none";
+          active.classList.add("show");
+        } else {
+          setup.style.display = "";
+          active.classList.remove("show");
+        }
+        wpUpdatePeerList();
+      }
+
+      function wpUpdatePeerList() {
+        const list = document.getElementById("wpPeerList");
+        const myColor = wpColor(0);
+        let html = `<div class="wp-peer-row">
+    <div class="wp-peer-avatar" style="background:${myColor}">${wpMyName[0]}</div>
+    <div class="wp-peer-name">${wpMyName} (you)</div>
+    <span class="wp-peer-badge ${wpIsHost ? "host" : "guest"}">${wpIsHost ? "Host" : "Guest"}</span>
+  </div>`;
+        Object.entries(wpPeers).forEach(([id, p]) => {
+          html += `<div class="wp-peer-row">
+      <div class="wp-peer-avatar" style="background:${p.color}">${p.name[0]}</div>
+      <div class="wp-peer-name">${p.name}</div>
+      <span class="wp-peer-badge guest">Guest</span>
+    </div>`;
+        });
+        list.innerHTML = html;
+      }
+
+      function wpAddChatMsg(author, text, isMine, color) {
+        const chat = document.getElementById("wpChat");
+        const div = document.createElement("div");
+        div.className = "wp-msg" + (isMine ? " mine" : "");
+        div.innerHTML = `<div class="wp-msg-author" style="color:${color}">${author}</div>
+    <div class="wp-msg-text">${text.replace(/</g, "&lt;")}</div>`;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function wpAddSystemMsg(text) {
+        const chat = document.getElementById("wpChat");
+        const div = document.createElement("div");
+        div.className = "wp-msg-system";
+        div.textContent = text;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      // ── Panel toggle ──
+      function toggleWpPanel() {
+        const panel = document.getElementById("wpPanel");
+        const isOpen = panel.classList.contains("open");
+        if (!isOpen) {
+          wpInit();
+        }
+        panel.classList.toggle("open");
+      }
+      function closeWpPanel() {
+        document.getElementById("wpPanel").classList.remove("open");
+      }
+
+      // ── Copy room code ──
+      function copyRoomCode() {
+        const code = document.getElementById("wpMyCode").textContent;
+        navigator.clipboard.writeText(code).then(() => {
+          wpSetStatus("Code copied!", "success");
+          setTimeout(() => wpSetStatus(""), 2000);
+        });
+      }
+
+      // ── Join a party as guest ──
+      function joinParty() {
+        const code = document
+          .getElementById("wpJoinInput")
+          .value.trim()
+          .toUpperCase();
+        if (code.length < 4) {
+          wpSetStatus("Enter a valid code", "error");
+          return;
+        }
+        wpSetStatus("Connecting…");
+        wpIsHost = false;
+        wpInit();
+
+        const conn = peer.connect(code, { reliable: true });
+        wpHandleConnection(conn, true);
+
+        conn.on("open", () => {
+          wpSetStatus("Connected!", "success");
+        });
+        conn.on("error", () =>
+          wpSetStatus("Could not connect. Check the code.", "error"),
+        );
+
+        // Timeout
+        setTimeout(() => {
+          if (!wpInParty) wpSetStatus("Connection timed out", "error");
+        }, 8000);
+      }
+
+      // ── Send chat ──
+      function sendChat() {
+        const input = document.getElementById("wpChatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        wpAddChatMsg(wpMyName, text, true, wpColor(0));
+        wpBroadcast({ type: "CHAT", name: wpMyName, text });
+      }
+
+      // ── Leave party ──
+      function leaveParty() {
+        connections.forEach((c) => {
+          try {
+            c.close();
+          } catch (e) {}
+        });
+        connections = [];
+        wpPeers = {};
+        wpInParty = false;
+        wpIsHost = false;
+        if (peer) {
+          peer.destroy();
+          peer = null;
+        }
+        document.getElementById("wpBtn").classList.remove("in-party");
+        document.getElementById("wpPauseOverlay").classList.remove("show");
+        hideWpSyncOverlay();
+        wpUpdateUI();
+        wpSetStatus("");
+      }
+
+      // Close party when player closes — direct call, no wrapper
+      // (wp hooks are injected directly into original functions below)
     </script>
   </body>
 </html>
